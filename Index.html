@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Misja: Gospodarstwo ✨</title>
+  <!-- Kolor motywu i ikonka domku na pulpit telefonu (turkusowe tło) -->
+  <meta name="theme-color" content="#0d9488">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Gospodarstwo">
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230d9488'/%3E%3Cpath d='M50 22 L20 48 h8 v28 h16 v-16 h12 v16 h16 V48 h8 z' fill='white' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
+  <!-- Generator ikonki PNG dla iOS (Safari nie obsługuje SVG w apple-touch-icon) -->
+  <script>
+    (function generateAppleIconPNG() {
+      try {
+        const size = 180;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Turkusowe tło
+        ctx.fillStyle = '#0d9488';
+        ctx.fillRect(0, 0, size, size);
+
+        // Biały domek
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(90, 38);
+        ctx.lineTo(36, 86);
+        ctx.lineTo(50, 86);
+        ctx.lineTo(50, 140);
+        ctx.lineTo(78, 140);
+        ctx.lineTo(78, 108);
+        ctx.lineTo(102, 108);
+        ctx.lineTo(102, 140);
+        ctx.lineTo(130, 140);
+        ctx.lineTo(130, 86);
+        ctx.lineTo(144, 86);
+        ctx.closePath();
+        ctx.fill();
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const appleLink = document.getElementById('appleTouchIcon');
+        if (appleLink) appleLink.href = pngUrl;
+      } catch (e) {}
+    })();
+  </script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Tone.js for gentle dopamine sounds -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Canvas Confetti for celebrations -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f0fdfa 0%, #ecfeff 50%, #f0f9ff 100%);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Nunito', sans-serif;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    .task-card {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, box-shadow 0.2s ease;
+    }
+    .task-card:active {
+      transform: scale(0.98);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 pb-28">
+
+  <!-- Main Container -->
+  <div class="max-w-lg mx-auto px-4 pt-4">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-2 mb-4">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xl sm:text-2xl animate-float">🏡</span>
+          <h1 class="font-display text-base sm:text-xl font-black text-slate-800 tracking-tight whitespace-nowrap">Misja: Gospodarstwo</h1>
+        </div>
+        <div class="flex items-center gap-2 mt-0.5">
+          <span id="syncStatusBadge" class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="syncText">Łączenie z chmurą...</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Reminder Button -->
+        <button id="headerReminderBtn" class="w-10 h-10 rounded-2xl bg-white/90 border border-slate-200/80 shadow-sm flex items-center justify-center text-lg active:scale-95 transition" title="Ustaw przypomnienie w telefonie">
+          🔔
+        </button>
+        <!-- Mute Toggle -->
+        <button id="muteBtn" class="w-10 h-10 rounded-2xl bg-white/90 border border-slate-200/80 shadow-sm flex items-center justify-center text-lg active:scale-95 transition" title="Dźwięki">
+          🔊
+        </button>
+        <!-- Points Pill -->
+        <button id="headerPointsBtn" class="flex items-center gap-1.5 bg-white/95 px-3 py-2 rounded-2xl shadow-sm border border-amber-200 active:scale-95 transition">
+          <span class="text-base">⭐</span>
+          <span id="headerPoints" class="font-display font-black text-amber-600 text-sm sm:text-base">0 XP</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Shared Energy Bar Card -->
+    <section class="bg-white/95 backdrop-blur rounded-3xl p-4 shadow-sm border border-white mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2.5">
+          <span id="levelBadge" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white font-display font-black text-sm shadow-sm">1</span>
+          <div>
+            <h2 class="font-display font-extrabold text-sm text-slate-800 leading-tight">Pasek Wspólnej Energii</h2>
+            <p id="levelTitle" class="text-[11px] text-slate-500 font-semibold">Rozgrzewka Gospodarstwa</p>
+          </div>
+        </div>
+        <span id="xpProgressText" class="font-display font-extrabold text-xs text-teal-700">0 / 100 XP</span>
+      </div>
+      <!-- Progress Bar -->
+      <div class="w-full h-4 bg-teal-50 rounded-full overflow-hidden p-0.5">
+        <div id="xpProgressBar" class="h-full rounded-full bg-gradient-to-r from-teal-400 via-cyan-500 to-emerald-400 transition-all duration-700 ease-out" style="width: 0%;"></div>
+      </div>
+      <div class="flex items-center justify-between mt-2.5 text-[11px] text-slate-500 font-medium">
+        <span id="streakText">🔥 Zrobione: <strong class="text-slate-700">0</strong></span>
+        <span class="flex items-center gap-1.5">
+          <span id="headerWaranskiXP" class="inline-flex items-center gap-1 text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200/70">🦎 Warański: 30 XP</span>
+          <span id="headerSzrimpXP" class="inline-flex items-center gap-1 text-rose-600 font-bold bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200/70">🦐 Szrimp: 30 XP</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Pending Rewards Banner (Visible when a reward needs to be fulfilled) -->
+    <div id="pendingRewardsBanner" class="hidden space-y-2 mb-4"></div>
+
+    <!-- VIEW: TASKS -->
+    <main id="tasksView" class="space-y-4">
+      <!-- Randomizer Button -->
+      <button id="randomizerBtn" class="w-full bg-gradient-to-r from-teal-500 via-cyan-500 to-emerald-500 text-white rounded-3xl p-4 shadow-md shadow-teal-200/70 active:scale-[0.98] transition flex items-center justify-between group">
+        <div class="flex items-center gap-3 text-left">
+          <div class="w-11 h-11 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center text-2xl group-hover:rotate-12 transition-transform">
+            🎲
+          </div>
+          <div>
+            <div class="font-display font-black text-base leading-tight">Wylosuj 1 małe zadanie</div>
+            <div class="text-xs text-white/95 font-medium">Bez paraliżu decyzyjnego • 5–10 min</div>
+          </div>
+        </div>
+        <span class="bg-white/25 px-3 py-1.5 rounded-xl font-display font-extrabold text-xs">Losuj!</span>
+      </button>
+
+      <!-- Assignee Filter Tabs -->
+      <div class="grid grid-cols-4 gap-1.5 pb-1">
+        <button data-filter="Wszystkie" class="filter-btn whitespace-nowrap px-2 py-2 rounded-2xl text-[11px] font-extrabold transition bg-teal-700 text-white shadow-sm flex items-center justify-center">
+          Wszystkie
+        </button>
+        <button data-filter="Warański" class="filter-btn whitespace-nowrap px-2 py-2 rounded-2xl text-[11px] font-extrabold transition bg-white/90 text-emerald-700 border border-emerald-200/70 inline-flex items-center justify-center gap-1">
+          🦎 Warański
+        </button>
+        <button data-filter="Szrimp" class="filter-btn whitespace-nowrap px-2 py-2 rounded-2xl text-[11px] font-extrabold transition bg-white/90 text-rose-700 border border-rose-200/70 inline-flex items-center justify-center gap-1">
+          🦐 Szrimp
+        </button>
+        <button data-filter="Wspólne" class="filter-btn whitespace-nowrap px-2 py-2 rounded-2xl text-[11px] font-extrabold transition bg-white/90 text-teal-700 border border-teal-200/70 inline-flex items-center justify-center gap-1">
+          🤝 Wspólne
+        </button>
+      </div>
+
+      <!-- Categories List -->
+      <div id="categoriesList" class="space-y-5"></div>
+
+      <!-- Completed Section -->
+      <div class="pt-2 pb-16 text-center">
+        <div class="flex items-center justify-center gap-4">
+          <button id="toggleCompletedBtn" class="text-xs font-bold text-slate-500 hover:text-slate-700 underline decoration-dotted">
+            Pokaż ukończone (0)
+          </button>
+          <button id="resetCompletedBtn" class="text-xs font-bold text-rose-400 hover:text-rose-600 hidden">
+            Przywróć wszystkie
+          </button>
+        </div>
+        <div id="completedList" class="hidden mt-3 space-y-2 text-left"></div>
+      </div>
+    </main>
+
+    <!-- VIEW: REWARDS SHOP -->
+    <section id="rewardsView" class="hidden space-y-4">
+      <div class="bg-gradient-to-br from-teal-600 via-cyan-600 to-teal-700 rounded-3xl p-5 text-white shadow-md">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="text-[11px] font-bold text-white/80 uppercase tracking-wider">Kto teraz wybiera nagrodę?</p>
+            <h2 id="rewardsPointsBalance" class="font-display text-2xl font-black mt-0.5">30 XP</h2>
+          </div>
+          <span class="text-4xl">🏆</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-shop-user="Warański" class="shop-user-btn py-2.5 px-3 rounded-2xl bg-white text-emerald-800 font-display font-extrabold text-xs shadow-sm flex items-center justify-between transition active:scale-95">
+            <span>🦎 Warański</span>
+            <span id="shopWaranskiXP" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-lg text-[10px]">30 XP</span>
+          </button>
+          <button type="button" data-shop-user="Szrimp" class="shop-user-btn py-2.5 px-3 rounded-2xl bg-white/20 text-white font-display font-bold text-xs flex items-center justify-between transition active:scale-95">
+            <span>🦐 Szrimp</span>
+            <span id="shopSzrimpXP" class="bg-white/20 text-white px-2 py-0.5 rounded-lg text-[10px]">30 XP</span>
+          </button>
+        </div>
+        <p class="text-[11px] text-white/90 mt-2.5">Gdy jedna osoba odbierze nagrodę, druga dostanie powiadomienie do jej zrealizowania!</p>
+      </div>
+
+      <!-- Add Custom Reward Button -->
+      <button id="openAddRewardBtn" class="w-full py-3 rounded-2xl border-2 border-dashed border-teal-300 bg-white/60 text-teal-700 font-display font-extrabold text-sm hover:bg-teal-50 transition active:scale-[0.98]">
+        + Dodaj własną nagrodę
+      </button>
+
+      <!-- Tiered Rewards Container -->
+      <div id="rewardsList" class="space-y-5"></div>
+    </section>
+
+    <!-- VIEW: HISTORY -->
+    <section id="historyView" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-3xl p-5 border border-white shadow-sm">
+        <h2 class="font-display text-lg font-black text-slate-800">Historia nagród i sukcesów</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Wszystkie odebrane nagrody przez Warańskiego i Szrimpa.</p>
+      </div>
+      <div id="historyList" class="space-y-2.5"></div>
+    </section>
+
+  </div>
+
+  <!-- Floating Add Task Button (Visible on Tasks tab) -->
+  <button id="fabAddTask" class="fixed bottom-20 right-4 w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 text-white shadow-xl shadow-teal-300/60 flex items-center justify-center text-2xl font-light active:scale-90 transition z-30">
+    +
+  </button>
+
+  <!-- Fixed Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-teal-100 z-40 pb-safe">
+    <div class="max-w-lg mx-auto grid grid-cols-3 h-16">
+      <button id="navTasks" class="flex flex-col items-center justify-center gap-0.5 text-teal-600 font-display font-extrabold text-xs">
+        <span class="text-xl leading-none">📋</span>
+        <span>Zadania</span>
+      </button>
+      <button id="navRewards" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-display font-bold text-xs">
+        <span class="text-xl leading-none">🎁</span>
+        <span>Nagrody</span>
+      </button>
+      <button id="navHistory" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-display font-bold text-xs">
+        <span class="text-xl leading-none">📜</span>
+        <span>Historia</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: Randomizer -->
+  <div id="randomizerModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl animate-pop">
+      <div class="text-4xl mb-2">🎯</div>
+      <h3 class="font-display text-xl font-black text-slate-800">Twoja mikro-misja!</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Zrób tylko tę jedną rzecz. Reszta nie ucieknie.</p>
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+        <p id="randomTaskTitle" class="font-display font-extrabold text-lg text-slate-800">...</p>
+        <div class="flex items-center justify-center gap-2 mt-2.5 text-xs font-extrabold">
+          <span id="randomTaskAssignee" class="px-2.5 py-1 rounded-xl bg-white text-slate-700 shadow-sm inline-flex items-center gap-1">Wspólne</span>
+          <span id="randomTaskXP" class="px-2.5 py-1 rounded-xl bg-amber-200/80 text-amber-900">+10 XP</span>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button id="rerollBtn" class="flex-1 py-3 rounded-2xl bg-slate-100 text-slate-700 font-display font-bold text-sm active:scale-95 transition">
+          🔄 Losuj inne
+        </button>
+        <button id="completeRandomBtn" class="flex-1 py-3 rounded-2xl bg-emerald-500 text-white font-display font-extrabold text-sm shadow-md shadow-emerald-200 active:scale-95 transition">
+          ✅ Zrobione!
+        </button>
+      </div>
+      <button id="closeRandomModal" class="mt-3 text-xs font-bold text-slate-400 hover:text-slate-600">Zamknij</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Task -->
+  <div id="addTaskModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-lg font-black text-slate-800">Nowe zadanie</h3>
+        <button id="closeAddTaskModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <form id="addTaskForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Co jest do zrobienia?</label>
+          <input id="taskTitleInput" type="text" required placeholder="np. Wstawić pranie" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm font-medium">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Kategoria</label>
+          <select id="taskCategoryInput" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm font-medium">
+            <option value="Szybki reset (5–10 min)">⚡ Szybki reset (5–10 min)</option>
+            <option value="Stałe w tygodniu">🗓️ Stałe w tygodniu</option>
+            <option value="Raz w miesiącu">📅 Raz w miesiącu</option>
+            <option value="Zakupy i sprawy">🛒 Zakupy i sprawy</option>
+            <option value="Parking na później">🅿️ Parking na później</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Kto ogarnia?</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-assignee="Warański" class="assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600 inline-flex items-center justify-center gap-1">
+              🦎 Warański
+            </button>
+            <button type="button" data-assignee="Szrimp" class="assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600">🦐 Szrimp</button>
+            <button type="button" data-assignee="Wspólne" class="assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-teal-500 bg-teal-50 text-teal-700">🤝 Wspólne</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Wielkość / XP</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-xp="10" class="xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-amber-400 bg-amber-50 text-amber-800">Małe +10</button>
+            <button type="button" data-xp="20" class="xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600">Średnie +20</button>
+            <button type="button" data-xp="35" class="xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600">Duże +35</button>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-display font-extrabold text-sm shadow-lg shadow-teal-200 active:scale-95 transition">
+          Dodaj zadanie ✨
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit Task -->
+  <div id="editTaskModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-lg font-black text-slate-800">Edytuj zadanie</h3>
+        <button id="closeEditTaskModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <form id="editTaskForm" class="space-y-4">
+        <input type="hidden" id="editTaskIdInput">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Opis zadania</label>
+          <input id="editTaskTitleInput" type="text" required placeholder="np. Wstawić pranie" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm font-medium">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Kategoria</label>
+          <select id="editTaskCategoryInput" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm font-medium">
+            <option value="Szybki reset (5–10 min)">⚡ Szybki reset (5–10 min)</option>
+            <option value="Stałe w tygodniu">🗓️ Stałe w tygodniu</option>
+            <option value="Raz w miesiącu">📅 Raz w miesiącu</option>
+            <option value="Zakupy i sprawy">🛒 Zakupy i sprawy</option>
+            <option value="Parking na później">🅿️ Parking na później</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Kto ogarnia?</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-edit-assignee="Warański" class="edit-assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600 inline-flex items-center justify-center gap-1">
+              🦎 Warański
+            </button>
+            <button type="button" data-edit-assignee="Szrimp" class="edit-assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600 inline-flex items-center justify-center gap-1">
+              🦐 Szrimp
+            </button>
+            <button type="button" data-edit-assignee="Wspólne" class="edit-assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-teal-500 bg-teal-50 text-teal-700 inline-flex items-center justify-center gap-1">
+              🤝 Wspólne
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Wielkość / XP</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-edit-xp="10" class="edit-xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600">Małe +10</button>
+            <button type="button" data-edit-xp="20" class="edit-xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600">Średnie +20</button>
+            <button type="button" data-edit-xp="35" class="edit-xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600">Duże +35</button>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-display font-extrabold text-sm shadow-lg shadow-teal-200 active:scale-95 transition">
+          Zapisz zmiany ✅
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Custom Reward -->
+  <div id="addRewardModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-lg font-black text-slate-800">Nowa nagroda 🎁</h3>
+        <button id="closeAddRewardModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <form id="addRewardForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nazwa nagrody</label>
+          <input id="rewardTitleInput" type="text" required placeholder="np. Wspólna pizza" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm font-medium">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Koszt (XP)</label>
+            <input id="rewardCostInput" type="number" min="10" step="5" value="50" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm font-medium">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ikonka (emoji)</label>
+            <input id="rewardIconInput" type="text" value="🎉" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm text-center font-medium">
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-display font-extrabold text-sm shadow-lg shadow-teal-200 active:scale-95 transition">
+          Dodaj nagrodę ✨
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Reminder (.ics Calendar Export) -->
+  <div id="reminderModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display text-lg font-black text-slate-800">Ustaw przypomnienie 🔔</h3>
+        <button id="closeReminderModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+        Pobierze się mały plik do Kalendarza w telefonie – dzięki temu dostaniesz normalne powiadomienie na zablokowany ekran, nawet gdy aplikacja jest zamknięta.
+      </p>
+      <form id="reminderForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Treść przypomnienia</label>
+          <input id="reminderTitleInput" type="text" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm font-medium">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Data</label>
+            <input id="reminderDateInput" type="date" required class="w-full px-3 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm font-medium">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Godzina</label>
+            <input id="reminderTimeInput" type="time" required class="w-full px-3 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm font-medium">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Powtarzanie</label>
+          <select id="reminderRepeatInput" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm font-medium">
+            <option value="NONE">Jednorazowo</option>
+            <option value="DAILY" selected>Codziennie (najlepsze przy ADHD)</option>
+            <option value="WEEKLY">Co tydzień</option>
+            <option value="MONTHLY">Raz w miesiącu</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-display font-extrabold text-sm shadow-lg shadow-teal-200 active:scale-95 transition">
+          Dodaj do Kalendarza w telefonie 📅
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Message Box -->
+  <div id="toastBox" class="fixed top-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-2.5 rounded-2xl text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-[60] whitespace-nowrap">
+    Komunikat
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- Constants & Default Data ---
+    const CATEGORIES = [
+      { id: "Szybki reset (5–10 min)", icon: "⚡", color: "text-amber-700 bg-amber-100" },
+      { id: "Stałe w tygodniu", icon: "🗓️", color: "text-teal-700 bg-teal-100" },
+      { id: "Raz w miesiącu", icon: "📅", color: "text-emerald-700 bg-emerald-100" },
+      { id: "Zakupy i sprawy", icon: "🛒", color: "text-cyan-700 bg-cyan-100" },
+      { id: "Parking na później", icon: "🅿️", color: "text-slate-600 bg-slate-200/80" }
+    ];
+
+    const LEVEL_TITLES = [
+      "Rozgrzewka Gospodarstwa",
+      "Zgrany Duet",
+      "Mistrzowie Mikro-Kroków",
+      "Strażnicy Spokoju",
+      "Jaszczurczo-Krewetkowa Legenda",
+      "Władcy Dopaminy"
+    ];
+
+    const DEFAULT_STATE = {
+      points: 60,
+      pointsWaranski: 30,
+      pointsSzrimp: 30,
+      totalXp: 60,
+      completedCount: 0,
+      pendingRewards: [],
+      tasks: [
+        // Szybki reset (5–10 min)
+        { id: 't1', title: 'Zebrać kubki i talerze ze stołu/biurka', category: 'Szybki reset (5–10 min)', assignee: 'Wspólne', xp: 10, completed: false },
+        { id: 't2', title: 'Wstawić lub rozwiesić pranie (bez składania od razu)', category: 'Szybki reset (5–10 min)', assignee: 'Warański', xp: 10, completed: false },
+        { id: 't3', title: 'Opróżnić zmywarkę', category: 'Szybki reset (5–10 min)', assignee: 'Szrimp', xp: 15, completed: false },
+        { id: 't4', title: 'Przetrzeć blaty w kuchni', category: 'Szybki reset (5–10 min)', assignee: 'Warański', xp: 10, completed: false },
+        { id: 't5', title: 'Ogarnąć buty w przedpokoju', category: 'Szybki reset (5–10 min)', assignee: 'Szrimp', xp: 10, completed: false },
+        // Stałe w tygodniu
+        { id: 't6', title: 'Wynieść śmieci / segregację', category: 'Stałe w tygodniu', assignee: 'Warański', xp: 20, completed: false },
+        { id: 't7', title: 'Odkurzyć główne przejścia', category: 'Stałe w tygodniu', assignee: 'Wspólne', xp: 25, completed: false },
+        { id: 't8', title: 'Zmienić ręczniki w łazience', category: 'Stałe w tygodniu', assignee: 'Szrimp', xp: 15, completed: false },
+        { id: 't9', title: 'Podlać kwiatki na balkonie i w domu', category: 'Stałe w tygodniu', assignee: 'Szrimp', xp: 15, completed: false },
+        { id: 't10', title: 'Zmienić pościel', category: 'Stałe w tygodniu', assignee: 'Wspólne', xp: 30, completed: false },
+        // Zakupy i sprawy
+        { id: 't11', title: 'Spisać brakujące rzeczy na zakupy', category: 'Zakupy i sprawy', assignee: 'Wspólne', xp: 10, completed: false },
+        { id: 't12', title: 'Zaplanować 2–3 obiady na najbliższe dni', category: 'Zakupy i sprawy', assignee: 'Szrimp', xp: 20, completed: false },
+        { id: 't13', title: 'Odebrać paczkę z paczkomatu', category: 'Zakupy i sprawy', assignee: 'Warański', xp: 15, completed: false },
+        // Parking na później
+        { id: 't14', title: 'Sprawy, które mogą poczekać do weekendu', category: 'Parking na później', assignee: 'Wspólne', xp: 35, completed: false }
+      ],
+      rewards: [
+        { id: 'r1', title: 'Kawa do łóżka / na biurko', cost: 30, icon: '☕' },
+        { id: 'r2', title: 'Wybór dzisiejszego filmu lub serialu bez dyskusji', cost: 40, icon: '🎬' },
+        { id: 'r3', title: '10-minutowy masaż karku i ramion', cost: 50, icon: '💆' },
+        { id: 'r4', title: 'Zwolnienie z jednego nielubianego obowiązku (Joker)', cost: 60, icon: '🃏' },
+        { id: 'r5', title: 'Ulubiony deser lub przekąska na wynos', cost: 75, icon: '🍰' },
+        { id: 'r6', title: 'Wspólna partia w grę planszową lub na konsoli', cost: 80, icon: '🎮' },
+        { id: 'r7', title: 'Wyjście na dobrą kawę i spacer', cost: 100, icon: '🚶' },
+        { id: 'r8', title: 'Kolacja zamówiona na wynos (wybiera kupujący)', cost: 120, icon: '🍕' },
+        { id: 'r9', title: 'Wieczór bez telefonów i ekranów przy świecach', cost: 150, icon: '🕯️' },
+        { id: 'r10', title: 'Wspólna sesja w saunie / grocie solnej', cost: 180, icon: '🧖' },
+        { id: 'r11', title: 'Gotowanie przez drugą osobę (pełny obiad + sprzątanie)', cost: 200, icon: '🍳' },
+        { id: 'r12', title: 'Wyjście do restauracji lub teatru', cost: 250, icon: '🎭' },
+        { id: 'r13', title: 'Cała niedziela totalnego lenistwa (bez obowiązków)', cost: 300, icon: '🛋️' },
+        { id: 'r14', title: 'Jednodniowy wypad za miasto', cost: 400, icon: '🚗' },
+        { id: 'r15', title: 'Specjalna nagroda-niespodzianka od drugiej osoby', cost: 500, icon: '🎁' }
+      ],
+      history: []
+    };
+
+    // --- App State ---
+    const STORAGE_KEY = 'misja_gospodarstwo_state_v1';
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let currentFilter = 'Wszystkie';
+    let currentShopUser = 'Warański';
+    let selectedAssigneeForNew = 'Wspólne';
+    let selectedXpForNew = 10;
+    let selectedAssigneeForEdit = 'Wspólne';
+    let selectedXpForEdit = 10;
+    let currentRandomTaskId = null;
+    let isMuted = false;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return;
+        const fallbackPoints = data.points ?? DEFAULT_STATE.points;
+        state = {
+          points: fallbackPoints,
+          pointsWaranski: data.pointsWaranski ?? Math.floor(fallbackPoints / 2),
+          pointsSzrimp: data.pointsSzrimp ?? Math.ceil(fallbackPoints / 2),
+          totalXp: data.totalXp ?? DEFAULT_STATE.totalXp,
+          completedCount: data.completedCount ?? 0,
+          pendingRewards: Array.isArray(data.pendingRewards) ? data.pendingRewards : [],
+          tasks: Array.isArray(data.tasks) ? data.tasks : DEFAULT_STATE.tasks,
+          rewards: Array.isArray(data.rewards) ? data.rewards : DEFAULT_STATE.rewards,
+          history: Array.isArray(data.history) ? data.history : []
+        };
+      } catch (e) {
+        console.error('Local load error:', e);
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          points: state.pointsWaranski + state.pointsSzrimp,
+          pointsWaranski: state.pointsWaranski,
+          pointsSzrimp: state.pointsSzrimp,
+          totalXp: state.totalXp,
+          completedCount: state.completedCount,
+          pendingRewards: state.pendingRewards,
+          tasks: state.tasks,
+          rewards: state.rewards,
+          history: state.history,
+          updatedAt: Date.now()
+        }));
+      } catch (e) {
+        console.error('Local save error:', e);
+      }
+    }
+
+    // --- Firebase Setup ---
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'misja-gospodarstwo';
+    let db = null;
+    let docRef = null;
+    let isCloudConnected = false;
+
+    async function initCloudSync() {
+      const syncDot = document.getElementById('syncDot');
+      const syncText = document.getElementById('syncText');
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          syncDot.className = 'w-2 h-2 rounded-full bg-teal-500';
+          syncText.textContent = 'Netlify • zapis lokalny';
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const user = auth.currentUser;
+        if (!user) return;
+
+        docRef = doc(db, 'artifacts', appId, 'public', 'data', 'gospodarstwo', 'sharedState');
+
+        onSnapshot(docRef, (snapshot) => {
+          isCloudConnected = true;
+          syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          syncText.textContent = 'Chmura aktywna • na żywo';
+          if (snapshot.exists()) {
+            const data = snapshot.data();
+            const fallbackPoints = data.points ?? DEFAULT_STATE.points;
+            state = {
+              points: fallbackPoints,
+              pointsWaranski: data.pointsWaranski ?? Math.floor(fallbackPoints / 2),
+              pointsSzrimp: data.pointsSzrimp ?? Math.ceil(fallbackPoints / 2),
+              totalXp: data.totalXp ?? DEFAULT_STATE.totalXp,
+              completedCount: data.completedCount ?? 0,
+              pendingRewards: Array.isArray(data.pendingRewards) ? data.pendingRewards : [],
+              tasks: Array.isArray(data.tasks) ? data.tasks : DEFAULT_STATE.tasks,
+              rewards: Array.isArray(data.rewards) ? data.rewards : DEFAULT_STATE.rewards,
+              history: Array.isArray(data.history) ? data.history : []
+            };
+            renderAll();
+          } else {
+            saveStateToCloud();
+          }
+        }, (err) => {
+          console.error('Firestore error:', err);
+          syncDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+          syncText.textContent = 'Błąd chmury (tryb lokalny)';
+        });
+      } catch (e) {
+        console.error('Cloud init failed:', e);
+        syncDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        syncText.textContent = 'Tryb lokalny';
+      }
+    }
+
+    async function saveStateToCloud() {
+      // Zawsze zapisujemy kopię lokalnie (działa na Netlify bez logowania)
+      saveLocalState();
+      if (!docRef || !isCloudConnected) return;
+      try {
+        await setDoc(docRef, {
+          points: state.pointsWaranski + state.pointsSzrimp,
+          pointsWaranski: state.pointsWaranski,
+          pointsSzrimp: state.pointsSzrimp,
+          totalXp: state.totalXp,
+          completedCount: state.completedCount,
+          pendingRewards: state.pendingRewards,
+          tasks: state.tasks,
+          rewards: state.rewards,
+          history: state.history,
+          updatedAt: Date.now()
+        });
+      } catch (e) {
+        console.error('Save error:', e);
+      }
+    }
+
+    // --- Audio Engine (Tone.js) ---
+    let audioReady = false;
+    let synth = null;
+
+    function playPopSound(isLevelUp = false) {
+      if (isMuted) return;
+      try {
+        if (!audioReady && typeof Tone !== 'undefined') {
+          Tone.start();
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.01, decay: 0.14, sustain: 0.05, release: 0.2 }
+          }).toDestination();
+          synth.volume.value = -8;
+          audioReady = true;
+        }
+        if (synth) {
+          if (isLevelUp) {
+            const now = Tone.now();
+            synth.triggerAttackRelease("C5", "8n", now);
+            synth.triggerAttackRelease("E5", "8n", now + 0.09);
+            synth.triggerAttackRelease("G5", "8n", now + 0.18);
+            synth.triggerAttackRelease("C6", "4n", now + 0.27);
+          } else {
+            const notes = ["E5", "G5", "A5", "B5"];
+            synth.triggerAttackRelease(notes[Math.floor(Math.random() * notes.length)], "16n");
+          }
+        }
+      } catch (e) {}
+    }
+
+    function fireConfetti(big = false) {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: big ? 120 : 55,
+        spread: big ? 85 : 60,
+        origin: { y: 0.72 },
+        colors: ['#14b8a6', '#06b6d4', '#22c55e', '#facc15', '#fb7185', '#0d9488']
+      });
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      setTimeout(() => box.classList.add('opacity-0'), 2400);
+    }
+
+    function getAssigneeBadgeHTML(assignee) {
+      if (assignee === 'Warański') {
+        return `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/80">🦎 Warański</span>`;
+      }
+      if (assignee === 'Szrimp') {
+        return `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200/80">🦐 Szrimp</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200/80">🤝 Wspólne</span>`;
+    }
+
+    // --- Render Functions ---
+    function renderHeaderAndProgress() {
+      const level = Math.floor(state.totalXp / 100) + 1;
+      const xpInLevel = state.totalXp % 100;
+      const titleIdx = Math.min(level - 1, LEVEL_TITLES.length - 1);
+      const totalIndividual = (state.pointsWaranski || 0) + (state.pointsSzrimp || 0);
+
+      document.getElementById('headerPoints').textContent = `${totalIndividual} XP`;
+      document.getElementById('headerWaranskiXP').textContent = `🦎 Warański: ${state.pointsWaranski} XP`;
+      document.getElementById('headerSzrimpXP').textContent = `🦐 Szrimp: ${state.pointsSzrimp} XP`;
+
+      const activeShopBalance = currentShopUser === 'Warański' ? state.pointsWaranski : state.pointsSzrimp;
+      const activeShopIcon = currentShopUser === 'Warański' ? '🦎' : '🦐';
+      document.getElementById('rewardsPointsBalance').textContent = `${activeShopIcon} ${currentShopUser}: ${activeShopBalance} XP`;
+      document.getElementById('shopWaranskiXP').textContent = `${state.pointsWaranski} XP`;
+      document.getElementById('shopSzrimpXP').textContent = `${state.pointsSzrimp} XP`;
+
+      document.getElementById('levelBadge').textContent = level;
+      document.getElementById('levelTitle').textContent = LEVEL_TITLES[titleIdx];
+      document.getElementById('xpProgressText').textContent = `${xpInLevel} / 100 XP`;
+      document.getElementById('xpProgressBar').style.width = `${xpInLevel}%`;
+      document.getElementById('streakText').innerHTML = `🔥 Zrobione: <strong class="text-slate-700">${state.completedCount}</strong>`;
+    }
+
+    function renderPendingRewardsBanner() {
+      const banner = document.getElementById('pendingRewardsBanner');
+      if (!state.pendingRewards || state.pendingRewards.length === 0) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+      banner.classList.remove('hidden');
+      banner.innerHTML = state.pendingRewards.map(pr => {
+        const fromIcon = pr.requestedBy === 'Warański' ? '🦎' : '🦐';
+        const toIcon = pr.fulfilledBy === 'Warański' ? '🦎' : '🦐';
+        return `
+          <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300/80 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 animate-pop">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-2xl shrink-0">${pr.icon || '🎁'}</span>
+              <div class="min-w-0">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">
+                  🔔 Zadanie dla ${toIcon} ${pr.fulfilledBy}
+                </p>
+                <p class="font-display font-bold text-xs text-slate-800 leading-snug">
+                  ${fromIcon} ${pr.requestedBy} wybrał/a: <span class="text-amber-900">${pr.title}</span>
+                </p>
+              </div>
+            </div>
+            <button data-fulfill="${pr.id}" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-extrabold text-[11px] shrink-0 active:scale-95 transition shadow-sm">
+              Zrobione ✅
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-fulfill]').forEach(btn => {
+        btn.addEventListener('click', () => fulfillPendingReward(btn.dataset.fulfill));
+      });
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('categoriesList');
+      container.innerHTML = '';
+
+      const filtered = state.tasks.filter(t => !t.completed && (currentFilter === 'Wszystkie' || t.assignee === currentFilter));
+
+      CATEGORIES.forEach(cat => {
+        const catTasks = filtered.filter(t => t.category === cat.id);
+        if (catTasks.length === 0) return;
+
+        const section = document.createElement('div');
+        section.className = 'space-y-2.5';
+        section.innerHTML = `
+          <div class="flex items-center gap-2 px-1">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs ${cat.color}">${cat.icon}</span>
+            <h3 class="font-display font-extrabold text-sm text-slate-700">${cat.id}</h3>
+            <span class="text-[11px] font-bold text-slate-400">${catTasks.length}</span>
+          </div>
+        `;
+
+        const list = document.createElement('div');
+        list.className = 'space-y-2';
+
+        catTasks.forEach(task => {
+          const card = document.createElement('div');
+          card.className = 'task-card bg-white/95 rounded-2xl p-3.5 shadow-sm border border-white flex items-center gap-3';
+          card.innerHTML = `
+            <button data-complete="${task.id}" class="w-9 h-9 rounded-xl border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50 flex items-center justify-center text-transparent hover:text-teal-500 transition shrink-0 active:scale-90 text-lg font-bold">
+              ✓
+            </button>
+            <div class="flex-1 min-w-0">
+              <p data-edit="${task.id}" class="font-semibold text-sm text-slate-800 leading-snug cursor-pointer hover:text-teal-700 transition" title="Kliknij, by edytować">${task.title}</p>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <button data-cycle-assignee="${task.id}" title="Kliknij, by zmienić osobę" class="inline-flex items-center gap-1 active:scale-95 transition hover:opacity-80 cursor-pointer">
+                  ${getAssigneeBadgeHTML(task.assignee)}
+                  <span class="text-[9px] text-slate-400">⇄</span>
+                </button>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-100">+${task.xp} XP</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button data-edit="${task.id}" class="text-slate-300 hover:text-teal-600 p-1.5 text-sm transition" title="Edytuj lub przenieś">✏️</button>
+              <button data-delete="${task.id}" class="text-slate-300 hover:text-rose-400 p-1.5 text-xs transition" title="Usuń">✕</button>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+
+        section.appendChild(list);
+        container.appendChild(section);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white/85 rounded-3xl p-8 text-center border border-white shadow-sm">
+            <div class="text-4xl mb-2">🎉</div>
+            <p class="font-display font-black text-slate-700">Wszystko ogarnięte!</p>
+            <p class="text-xs text-slate-500 mt-1">Czas na zasłużoną nagrodę w Sklepie.</p>
+          </div>
+        `;
+      }
+
+      const completed = state.tasks.filter(t => t.completed);
+      document.getElementById('toggleCompletedBtn').textContent = `Pokaż ukończone (${completed.length})`;
+      document.getElementById('resetCompletedBtn').classList.toggle('hidden', completed.length === 0);
+
+      document.getElementById('completedList').innerHTML = completed.map(t => `
+        <div class="flex items-center justify-between bg-white/70 rounded-xl px-3.5 py-2.5 text-xs border border-white">
+          <span class="line-through text-slate-400 font-medium">${t.title}</span>
+          <button data-undo="${t.id}" class="text-teal-600 font-extrabold hover:underline ml-2 shrink-0">Cofnij</button>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('[data-complete]').forEach(btn => btn.addEventListener('click', () => completeTask(btn.dataset.complete)));
+      document.querySelectorAll('[data-cycle-assignee]').forEach(btn => btn.addEventListener('click', () => cycleTaskAssignee(btn.dataset.cycleAssignee)));
+      document.querySelectorAll('[data-edit]').forEach(el => el.addEventListener('click', () => openEditTaskModal(el.dataset.edit)));
+      document.querySelectorAll('[data-delete]').forEach(btn => btn.addEventListener('click', () => deleteTask(btn.dataset.delete)));
+      document.querySelectorAll('[data-undo]').forEach(btn => btn.addEventListener('click', () => undoTask(btn.dataset.undo)));
+    }
+
+    function renderRewards() {
+      const container = document.getElementById('rewardsList');
+      container.innerHTML = '';
+
+      const tiers = [
+        { label: "Małe przyjemności (do 75 XP)", filter: r => r.cost <= 75, badge: "bg-emerald-100 text-emerald-700" },
+        { label: "Średnie nagrody (80–180 XP)", filter: r => r.cost > 75 && r.cost <= 180, badge: "bg-cyan-100 text-cyan-800" },
+        { label: "Duże nagrody & randki (200+ XP)", filter: r => r.cost > 180, badge: "bg-teal-100 text-teal-800" }
+      ];
+
+      tiers.forEach(tier => {
+        const items = state.rewards.filter(tier.filter).sort((a, b) => a.cost - b.cost);
+        if (items.length === 0) return;
+
+        const section = document.createElement('div');
+        section.className = 'space-y-2.5';
+        section.innerHTML = `<div class="px-1"><span class="inline-block text-[11px] font-extrabold px-2.5 py-1 rounded-xl ${tier.badge}">${tier.label}</span></div>`;
+
+        const list = document.createElement('div');
+        list.className = 'space-y-2';
+
+        items.forEach(reward => {
+          const activeBalance = currentShopUser === 'Warański' ? state.pointsWaranski : state.pointsSzrimp;
+          const canAfford = activeBalance >= reward.cost;
+          const card = document.createElement('div');
+          card.className = 'bg-white/95 rounded-2xl p-3.5 shadow-sm border border-white flex items-center justify-between gap-3';
+          card.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-2xl shrink-0">
+                ${reward.icon}
+              </div>
+              <div class="min-w-0">
+                <p class="font-display font-bold text-sm text-slate-800 leading-tight">${reward.title}</p>
+                <p class="text-xs font-black text-amber-600 mt-0.5">${reward.cost} XP</p>
+              </div>
+            </div>
+            <button data-redeem="${reward.id}" class="px-4 py-2 rounded-xl font-display font-extrabold text-xs transition shrink-0 ${
+              canAfford
+                ? 'bg-gradient-to-r from-teal-500 to-cyan-600 text-white shadow-sm active:scale-95'
+                : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+            }">
+              ${canAfford ? 'Odbierz' : 'Zbierasz'}
+            </button>
+          `;
+          list.appendChild(card);
+        });
+
+        section.appendChild(list);
+        container.appendChild(section);
+      });
+
+      document.querySelectorAll('[data-redeem]').forEach(btn => btn.addEventListener('click', () => redeemReward(btn.dataset.redeem)));
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyList');
+      if (!state.history || state.history.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white/80 rounded-3xl p-8 text-center border border-white">
+            <div class="text-4xl mb-2">📜</div>
+            <p class="font-display font-bold text-slate-600">Jeszcze brak odebranych nagród</p>
+            <p class="text-xs text-slate-400 mt-1">Zbierzcie punkty i odbierzcie pierwszą nagrodę w Sklepie!</p>
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = state.history.map(item => `
+        <div class="bg-white/95 rounded-2xl p-3.5 border border-white shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-2xl">${item.icon || '🎁'}</span>
+            <div class="min-w-0">
+              <p class="font-display font-bold text-sm text-slate-800 truncate">${item.title}</p>
+              <p class="text-[11px] text-slate-400 font-medium">
+                ${item.requestedBy ? `${item.requestedBy} → ${item.fulfilledBy} • ` : ''}${item.date}
+              </p>
+            </div>
+          </div>
+          <span class="text-xs font-black text-amber-600 bg-amber-50 px-2.5 py-1 rounded-xl shrink-0">-${item.cost} XP</span>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderHeaderAndProgress();
+      renderPendingRewardsBanner();
+      renderTasks();
+      renderRewards();
+      renderHistory();
+    }
+
+    // --- Core Actions ---
+    function completeTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task || task.completed) return;
+
+      const oldLevel = Math.floor(state.totalXp / 100) + 1;
+      task.completed = true;
+      if (task.assignee === 'Warański') {
+        state.pointsWaranski += task.xp;
+      } else if (task.assignee === 'Szrimp') {
+        state.pointsSzrimp += task.xp;
+      } else {
+        const half = Math.floor(task.xp / 2);
+        state.pointsWaranski += half;
+        state.pointsSzrimp += (task.xp - half);
+      }
+      state.points = state.pointsWaranski + state.pointsSzrimp;
+      state.totalXp += task.xp;
+      state.completedCount += 1;
+      const newLevel = Math.floor(state.totalXp / 100) + 1;
+
+      const whoLabel = task.assignee === 'Wspólne' ? 'po połowie' : `dla ${task.assignee}`;
+      if (newLevel > oldLevel) {
+        playPopSound(true);
+        fireConfetti(true);
+        showToast(`🎊 Poziom ${newLevel}! +${task.xp} XP (${whoLabel})`);
+      } else {
+        playPopSound(false);
+        fireConfetti(false);
+        showToast(`Brawo! +${task.xp} XP (${whoLabel}) ✨`);
+      }
+
+      renderAll();
+      saveStateToCloud();
+    }
+
+    function undoTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task || !task.completed) return;
+      task.completed = false;
+      if (task.assignee === 'Warański') {
+        state.pointsWaranski = Math.max(0, state.pointsWaranski - task.xp);
+      } else if (task.assignee === 'Szrimp') {
+        state.pointsSzrimp = Math.max(0, state.pointsSzrimp - task.xp);
+      } else {
+        const half = Math.floor(task.xp / 2);
+        state.pointsWaranski = Math.max(0, state.pointsWaranski - half);
+        state.pointsSzrimp = Math.max(0, state.pointsSzrimp - (task.xp - half));
+      }
+      state.points = state.pointsWaranski + state.pointsSzrimp;
+      state.totalXp = Math.max(0, state.totalXp - task.xp);
+      state.completedCount = Math.max(0, state.completedCount - 1);
+      renderAll();
+      saveStateToCloud();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      renderAll();
+      saveStateToCloud();
+    }
+
+    function openReminderModal(defaultTitle = 'Misja: Gospodarstwo – szybki reset 🏡', defaultRepeat = 'DAILY') {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      document.getElementById('reminderTitleInput').value = defaultTitle;
+      document.getElementById('reminderDateInput').value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('reminderTimeInput').value = '17:00';
+      document.getElementById('reminderRepeatInput').value = defaultRepeat;
+      document.getElementById('reminderModal').classList.remove('hidden');
+      document.getElementById('reminderModal').classList.add('flex');
+    }
+
+    function downloadCalendarReminder(title, dateStr, timeStr, repeatFreq) {
+      const [year, month, day] = dateStr.split('-');
+      const [hour, minute] = timeStr.split(':');
+      const start = `${year}${month}${day}T${hour}${minute}00`;
+      const endHour = String((parseInt(hour, 10) + 1) % 24).padStart(2, '0');
+      const end = `${year}${month}${day}T${endHour}${minute}00`;
+
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Misja Gospodarstwo//PL',
+        'BEGIN:VEVENT',
+        `UID:${Date.now()}@misja-gospodarstwo`,
+        `DTSTAMP:${start}`,
+        `DTSTART:${start}`,
+        `DTEND:${end}`,
+        `SUMMARY:${title}`,
+        'DESCRIPTION:Przypomnienie z aplikacji Misja: Gospodarstwo (Warański & Szrimp)'
+      ];
+      if (repeatFreq && repeatFreq !== 'NONE') {
+        lines.push(`RRULE:FREQ=${repeatFreq}`);
+      }
+      lines.push(
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${title}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      );
+
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'przypomnienie-gospodarstwo.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function openEditTaskModal(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      document.getElementById('editTaskIdInput').value = task.id;
+      document.getElementById('editTaskTitleInput').value = task.title;
+      document.getElementById('editTaskCategoryInput').value = task.category;
+
+      selectedAssigneeForEdit = task.assignee;
+      document.querySelectorAll('.edit-assignee-pick').forEach(b => {
+        if (b.dataset.editAssignee === task.assignee) {
+          b.className = 'edit-assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-teal-500 bg-teal-50 text-teal-700 inline-flex items-center justify-center gap-1';
+        } else {
+          b.className = 'edit-assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600 inline-flex items-center justify-center gap-1';
+        }
+      });
+
+      selectedXpForEdit = task.xp;
+      document.querySelectorAll('.edit-xp-pick').forEach(b => {
+        if (parseInt(b.dataset.editXp, 10) === task.xp) {
+          b.className = 'edit-xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-amber-400 bg-amber-50 text-amber-800';
+        } else {
+          b.className = 'edit-xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600';
+        }
+      });
+
+      document.getElementById('editTaskModal').classList.remove('hidden');
+      document.getElementById('editTaskModal').classList.add('flex');
+      document.getElementById('editTaskTitleInput').focus();
+    }
+
+    function resetAllCompleted() {
+      state.tasks.forEach(t => { t.completed = false; });
+      showToast('Przywrócono wszystkie ukończone zadania 🔄');
+      renderAll();
+      saveStateToCloud();
+    }
+
+    function cycleTaskAssignee(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      const order = ['Warański', 'Szrimp', 'Wspólne'];
+      const currentIdx = order.indexOf(task.assignee);
+      const nextAssignee = order[(currentIdx + 1) % order.length];
+      task.assignee = nextAssignee;
+      const icons = { 'Warański': '🦎', 'Szrimp': '🦐', 'Wspólne': '🤝' };
+      showToast(`Przypisano do: ${icons[nextAssignee]} ${nextAssignee}`);
+      renderAll();
+      saveStateToCloud();
+    }
+
+    function redeemReward(id) {
+      const reward = state.rewards.find(r => r.id === id);
+      if (!reward) return;
+      const buyer = currentShopUser;
+      const partner = buyer === 'Warański' ? 'Szrimp' : 'Warański';
+      const currentBalance = buyer === 'Warański' ? state.pointsWaranski : state.pointsSzrimp;
+
+      if (currentBalance < reward.cost) {
+        showToast(`${buyer}: brakuje jeszcze ${reward.cost - currentBalance} XP 🙂`);
+        return;
+      }
+      if (buyer === 'Warański') {
+        state.pointsWaranski -= reward.cost;
+      } else {
+        state.pointsSzrimp -= reward.cost;
+      }
+      state.points = state.pointsWaranski + state.pointsSzrimp;
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const entryId = 'h' + Date.now();
+      state.history.unshift({
+        id: entryId,
+        title: reward.title,
+        icon: reward.icon,
+        cost: reward.cost,
+        requestedBy: buyer,
+        fulfilledBy: partner,
+        date: dateStr
+      });
+      state.pendingRewards.unshift({
+        id: entryId,
+        title: reward.title,
+        icon: reward.icon,
+        requestedBy: buyer,
+        fulfilledBy: partner,
+        date: dateStr
+      });
+      playPopSound(true);
+      fireConfetti(true);
+      showToast(`🔔 Powiadomienie dla ${partner}: ${reward.title}!`);
+      renderAll();
+      saveStateToCloud();
+    }
+
+    function fulfillPendingReward(id) {
+      state.pendingRewards = state.pendingRewards.filter(pr => pr.id !== id);
+      playPopSound(false);
+      fireConfetti(false);
+      showToast('Nagroda zrealizowana! Brawo za dotrzymanie słowa 🎉');
+      renderAll();
+      saveStateToCloud();
+    }
+
+    function pickRandomQuickTask() {
+      let pool = state.tasks.filter(t => !t.completed && t.category === 'Szybki reset (5–10 min)');
+      if (pool.length === 0) pool = state.tasks.filter(t => !t.completed);
+      if (pool.length === 0) {
+        showToast('Wszystkie zadania są już zrobione! 🎉');
+        return;
+      }
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      currentRandomTaskId = picked.id;
+      document.getElementById('randomTaskTitle').textContent = picked.title;
+      document.getElementById('randomTaskAssignee').innerHTML = getAssigneeBadgeHTML(picked.assignee);
+      document.getElementById('randomTaskXP').textContent = `+${picked.xp} XP`;
+      document.getElementById('randomizerModal').classList.remove('hidden');
+      document.getElementById('randomizerModal').classList.add('flex');
+    }
+
+    // --- Navigation ---
+    function switchTab(tab) {
+      const tasksView = document.getElementById('tasksView');
+      const rewardsView = document.getElementById('rewardsView');
+      const historyView = document.getElementById('historyView');
+      const fab = document.getElementById('fabAddTask');
+
+      const navTasks = document.getElementById('navTasks');
+      const navRewards = document.getElementById('navRewards');
+      const navHistory = document.getElementById('navHistory');
+
+      tasksView.classList.add('hidden');
+      rewardsView.classList.add('hidden');
+      historyView.classList.add('hidden');
+      navTasks.className = 'flex flex-col items-center justify-center gap-0.5 text-slate-400 font-display font-bold text-xs';
+      navRewards.className = 'flex flex-col items-center justify-center gap-0.5 text-slate-400 font-display font-bold text-xs';
+      navHistory.className = 'flex flex-col items-center justify-center gap-0.5 text-slate-400 font-display font-bold text-xs';
+
+      if (tab === 'tasks') {
+        tasksView.classList.remove('hidden');
+        fab.classList.remove('hidden');
+        navTasks.className = 'flex flex-col items-center justify-center gap-0.5 text-teal-600 font-display font-extrabold text-xs';
+      } else if (tab === 'rewards') {
+        rewardsView.classList.remove('hidden');
+        fab.classList.add('hidden');
+        navRewards.className = 'flex flex-col items-center justify-center gap-0.5 text-teal-600 font-display font-extrabold text-xs';
+      } else {
+        historyView.classList.remove('hidden');
+        fab.classList.add('hidden');
+        navHistory.className = 'flex flex-col items-center justify-center gap-0.5 text-teal-600 font-display font-extrabold text-xs';
+      }
+    }
+
+    // --- Event Listeners ---
+    document.getElementById('navTasks').addEventListener('click', () => switchTab('tasks'));
+    document.getElementById('navRewards').addEventListener('click', () => switchTab('rewards'));
+    document.getElementById('navHistory').addEventListener('click', () => switchTab('history'));
+    document.getElementById('headerPointsBtn').addEventListener('click', () => switchTab('rewards'));
+    document.getElementById('headerReminderBtn').addEventListener('click', () => openReminderModal());
+    document.getElementById('closeReminderModal').addEventListener('click', () => {
+      document.getElementById('reminderModal').classList.add('hidden');
+      document.getElementById('reminderModal').classList.remove('flex');
+    });
+    document.getElementById('reminderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('reminderTitleInput').value.trim() || 'Misja: Gospodarstwo – szybki reset 🏡';
+      const dateStr = document.getElementById('reminderDateInput').value;
+      const timeStr = document.getElementById('reminderTimeInput').value || '17:00';
+      const repeatFreq = document.getElementById('reminderRepeatInput').value;
+      if (!dateStr) return;
+      downloadCalendarReminder(title, dateStr, timeStr, repeatFreq);
+      document.getElementById('reminderModal').classList.add('hidden');
+      document.getElementById('reminderModal').classList.remove('flex');
+      showToast('Zapisano plik przypomnienia (.ics) 🔔');
+    });
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      isMuted = !isMuted;
+      document.getElementById('muteBtn').textContent = isMuted ? '🔇' : '🔊';
+      showToast(isMuted ? 'Dźwięki wyciszone 🔇' : 'Dźwięki włączone 🔊');
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn whitespace-nowrap px-2 py-2 rounded-2xl text-[11px] font-extrabold transition bg-white/90 text-slate-600 border border-slate-200/70 inline-flex items-center justify-center gap-1';
+        });
+        btn.className = 'filter-btn whitespace-nowrap px-2 py-2 rounded-2xl text-[11px] font-extrabold transition bg-teal-700 text-white shadow-sm flex items-center justify-center gap-1';
+        renderTasks();
+      });
+    });
+
+    document.querySelectorAll('.shop-user-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentShopUser = btn.dataset.shopUser;
+        document.querySelectorAll('.shop-user-btn').forEach(b => {
+          const isSelected = b.dataset.shopUser === currentShopUser;
+          if (isSelected) {
+            b.className = 'shop-user-btn py-2.5 px-3 rounded-2xl bg-white text-teal-800 font-display font-extrabold text-xs shadow-sm flex items-center justify-between transition active:scale-95';
+          } else {
+            b.className = 'shop-user-btn py-2.5 px-3 rounded-2xl bg-white/20 text-white font-display font-bold text-xs flex items-center justify-between transition active:scale-95';
+          }
+        });
+        renderAll();
+      });
+    });
+
+    document.getElementById('toggleCompletedBtn').addEventListener('click', () => {
+      document.getElementById('completedList').classList.toggle('hidden');
+    });
+    document.getElementById('resetCompletedBtn').addEventListener('click', resetAllCompleted);
+
+    document.getElementById('randomizerBtn').addEventListener('click', pickRandomQuickTask);
+    document.getElementById('rerollBtn').addEventListener('click', pickRandomQuickTask);
+    document.getElementById('closeRandomModal').addEventListener('click', () => {
+      document.getElementById('randomizerModal').classList.add('hidden');
+      document.getElementById('randomizerModal').classList.remove('flex');
+    });
+    document.getElementById('completeRandomBtn').addEventListener('click', () => {
+      if (currentRandomTaskId) completeTask(currentRandomTaskId);
+      document.getElementById('randomizerModal').classList.add('hidden');
+      document.getElementById('randomizerModal').classList.remove('flex');
+    });
+
+    document.getElementById('fabAddTask').addEventListener('click', () => {
+      document.getElementById('addTaskModal').classList.remove('hidden');
+      document.getElementById('addTaskModal').classList.add('flex');
+      document.getElementById('taskTitleInput').focus();
+    });
+    document.getElementById('closeAddTaskModal').addEventListener('click', () => {
+      document.getElementById('addTaskModal').classList.add('hidden');
+      document.getElementById('addTaskModal').classList.remove('flex');
+    });
+
+    document.getElementById('closeEditTaskModal').addEventListener('click', () => {
+      document.getElementById('editTaskModal').classList.add('hidden');
+      document.getElementById('editTaskModal').classList.remove('flex');
+    });
+
+    document.querySelectorAll('.edit-assignee-pick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedAssigneeForEdit = btn.dataset.editAssignee;
+        document.querySelectorAll('.edit-assignee-pick').forEach(b => {
+          b.className = 'edit-assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600 inline-flex items-center justify-center gap-1';
+        });
+        btn.className = 'edit-assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-teal-500 bg-teal-50 text-teal-700 inline-flex items-center justify-center gap-1';
+      });
+    });
+
+    document.querySelectorAll('.edit-xp-pick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedXpForEdit = parseInt(btn.dataset.editXp, 10);
+        document.querySelectorAll('.edit-xp-pick').forEach(b => {
+          b.className = 'edit-xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600';
+        });
+        btn.className = 'edit-xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-amber-400 bg-amber-50 text-amber-800';
+      });
+    });
+
+    document.getElementById('editTaskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editTaskIdInput').value;
+      const title = document.getElementById('editTaskTitleInput').value.trim();
+      const category = document.getElementById('editTaskCategoryInput').value;
+      const task = state.tasks.find(t => t.id === id);
+      if (!task || !title) return;
+      task.title = title;
+      task.category = category;
+      task.assignee = selectedAssigneeForEdit;
+      task.xp = selectedXpForEdit;
+      document.getElementById('editTaskModal').classList.add('hidden');
+      document.getElementById('editTaskModal').classList.remove('flex');
+      showToast('Zapisano zmiany w zadaniu! ✅');
+      renderAll();
+      saveStateToCloud();
+    });
+
+    document.querySelectorAll('.assignee-pick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedAssigneeForNew = btn.dataset.assignee;
+        document.querySelectorAll('.assignee-pick').forEach(b => {
+          b.className = 'assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600 inline-flex items-center justify-center gap-1';
+        });
+        btn.className = 'assignee-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-teal-500 bg-teal-50 text-teal-700 inline-flex items-center justify-center gap-1';
+      });
+    });
+
+    document.querySelectorAll('.xp-pick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedXpForNew = parseInt(btn.dataset.xp, 10);
+        document.querySelectorAll('.xp-pick').forEach(b => {
+          b.className = 'xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 text-slate-600';
+        });
+        btn.className = 'xp-pick py-2.5 rounded-xl text-xs font-extrabold border-2 border-amber-400 bg-amber-50 text-amber-800';
+      });
+    });
+
+    document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('taskTitleInput').value.trim();
+      const category = document.getElementById('taskCategoryInput').value;
+      if (!title) return;
+      state.tasks.unshift({
+        id: 't' + Date.now(),
+        title,
+        category,
+        assignee: selectedAssigneeForNew,
+        xp: selectedXpForNew,
+        completed: false
+      });
+      document.getElementById('taskTitleInput').value = '';
+      document.getElementById('addTaskModal').classList.add('hidden');
+      document.getElementById('addTaskModal').classList.remove('flex');
+      showToast('Dodano nowe zadanie! ✨');
+      renderAll();
+      saveStateToCloud();
+    });
+
+    document.getElementById('openAddRewardBtn').addEventListener('click', () => {
+      document.getElementById('addRewardModal').classList.remove('hidden');
+      document.getElementById('addRewardModal').classList.add('flex');
+    });
+    document.getElementById('closeAddRewardModal').addEventListener('click', () => {
+      document.getElementById('addRewardModal').classList.add('hidden');
+      document.getElementById('addRewardModal').classList.remove('flex');
+    });
+    document.getElementById('addRewardForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('rewardTitleInput').value.trim();
+      const cost = parseInt(document.getElementById('rewardCostInput').value, 10) || 50;
+      const icon = document.getElementById('rewardIconInput').value.trim() || '🎉';
+      if (!title) return;
+      state.rewards.push({ id: 'r' + Date.now(), title, cost, icon });
+      document.getElementById('rewardTitleInput').value = '';
+      document.getElementById('addRewardModal').classList.add('hidden');
+      document.getElementById('addRewardModal').classList.remove('flex');
+      showToast('Dodano nową nagrodę! 🎁');
+      renderAll();
+      saveStateToCloud();
+    });
+
+    // Boot
+    loadLocalState();
+    renderAll();
+    initCloudSync();
+  </script>
+</body>
+</html>
